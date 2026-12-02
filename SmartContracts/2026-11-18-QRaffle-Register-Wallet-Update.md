@@ -7,7 +7,7 @@ Allow the QRaffle Smart Contract (contract index 19) to replace three of its fiv
 
 > Option 0: No — keep the current register wallets
 
-> Option 1: Yes — replace initial registers 1, 2 and 3 at the start of epoch 241
+> Option 1: Yes — replace initial registers 1, 2 and 3 at the start of epoch 243
 
 ---
 
@@ -15,7 +15,7 @@ Allow the QRaffle Smart Contract (contract index 19) to replace three of its fiv
 
 QRaffle has five initial DAO register wallets. They were written into the contract when it was constructed in epoch 192 and cannot be changed by any transaction. Three of them are no longer safe to use. One was hacked, and two were generated from weak seeds.
 
-This update replaces those three wallets with new ones. The replacement runs once, at the start of epoch 241.
+This update replaces those three wallets with new ones. The replacement runs once, at the start of epoch 243.
 
 - **Only three wallet IDs change.** Registers 4 and 5, the charity address, the fee address, every fee and every procedure stay exactly as they are
 - **No state layout change.** No fields are added or removed, so the contract state keeps its size and needs no migration
@@ -55,15 +55,15 @@ The only fix is a contract update.
 
 ### How it runs
 
-The contract gains a `BEGIN_EPOCH` procedure that does its work only when the epoch is 241. For each of the three slots it:
+The contract gains a `BEGIN_EPOCH` procedure that does its work only when the epoch is 243. For each of the three slots it:
 
 1. removes the old wallet from the DAO register list
 2. adds the new wallet as an initial register (no deposit, cannot log out)
 3. stores the new wallet in the slot (`initialRegister1`, `2` or `3`), so the logout protection applies to the new wallet and no longer to the old one
 
-`BEGIN_EPOCH` runs at the first tick of epoch 241. That is directly after `END_EPOCH` of epoch 240 has paid out all raffles and cleared all per-epoch state, so the old wallets have no open votes, proposals or Asset Raffles that carry over.
+`BEGIN_EPOCH` runs at the first tick of epoch 243. That is directly after `END_EPOCH` of epoch 242 has paid out all raffles and cleared all per-epoch state, so the old wallets have no open votes, proposals or Asset Raffles that carry over.
 
-From epoch 241 the old wallets are ordinary addresses. They receive no register revenue, cannot vote or propose, and cannot create Asset Raffles. In every later epoch the `epoch == 241` check is false and `BEGIN_EPOCH` does nothing. The inactive code can be removed in a later release.
+From epoch 243 the old wallets are ordinary addresses. They receive no register revenue, cannot vote or propose, and cannot create Asset Raffles. In every later epoch the `epoch == 243` check is false and `BEGIN_EPOCH` does nothing. The inactive code can be removed in a later release.
 
 The same three IDs are also changed in `INITIALIZE`. That procedure only runs when the contract is constructed, so this changes nothing on mainnet. It keeps fresh test deployments consistent with the live contract.
 
@@ -88,18 +88,18 @@ The same three IDs are also changed in `INITIALIZE`. That procedure only runs wh
 
 ## Timeline
 
-1. **Epoch 240:** computors vote on this proposal
-2. **If accepted:** the change ships in the epoch-241 core release
-3. **First tick of epoch 241:** the swap runs automatically
+1. **Epoch 242:** computors vote on this proposal
+2. **If accepted:** the change ships in the epoch-243 core release
+3. **First tick of epoch 243:** the swap runs automatically
 
-If the release that contains this change goes live later than epoch 241, the trigger epoch in the code will be moved to that release's first epoch. Nothing else changes.
+If the release that contains this change goes live later than epoch 243, the trigger epoch in the code will be moved to that release's first epoch. Nothing else changes.
 
 ---
 
-## How to check it after epoch 241
+## How to check it after epoch 243
 
 - `getRegisters` (function 1) with `offset = 0`, `limit = 20` lists the three new wallets and none of the three old ones
-- `getAnalytics` (function 2) shows the same `numberOfRegisters` as at the end of epoch 240
+- `getAnalytics` (function 2) shows the same `numberOfRegisters` as at the end of epoch 242
 - Calling `logoutInSystem` from one of the new wallets returns `QRAFFLE_INITIAL_REGISTER_CANNOT_LOGOUT` (12)
 
 ---
@@ -108,7 +108,7 @@ If the release that contains this change goes live later than epoch 241, the tri
 
 **Developer:** [double-k-3033](https://github.com/double-k-3033)
 
-From: branch [`fix/qraffle-wallet`](https://github.com/qubic/core/tree/fix/qraffle-wallet) of `qubic/core`, file `src/contracts/QRaffle.h`.
+From: https://github.com/qubic/core/pull/1074 (commit [`3944b3a`](https://github.com/qubic/core/commit/3944b3a1d13b0c7c2fc73d3b17febc3aa5e15caa)), file `src/contracts/QRaffle.h`.
 
 The code below is added after `INITIALIZE()`:
 
@@ -146,7 +146,7 @@ The code below is added after `INITIALIZE()`:
 	BEGIN_EPOCH_WITH_LOCALS()
 	{
 		// One-time swap of initial register wallets 1-3 on the already-deployed contract.
-		if (qpi.epoch() == 241)
+		if (qpi.epoch() == 243)
 		{
 			locals.replaceInput.oldRegister = state.get().initialRegister1;
 			locals.replaceInput.newRegister = ID(_B, _O, _Y, _W, _O, _Y, _X, _A, _D, _Z, _O, _T, _E, _E, _S, _X, _C, _M, _V, _S, _O, _Z, _Q, _F, _Z, _O, _U, _B, _J, _S, _D, _I, _I, _R, _K, _H, _I, _T, _T, _F, _I, _D, _L, _T, _K, _A, _G, _I, _O, _M, _K, _I, _X, _Q, _F, _E);
